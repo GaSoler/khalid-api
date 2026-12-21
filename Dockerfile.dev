@@ -1,0 +1,17 @@
+
+FROM eclipse-temurin:25-jdk
+
+WORKDIR /workspace
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends entr \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+
+RUN chmod +x mvnw
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "find src \\( -type d -o -type f -name '*.java' \\) | entr -n -r sh -c './mvnw -DskipTests spring-boot:run'"]
