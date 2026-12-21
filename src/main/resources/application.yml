@@ -1,0 +1,61 @@
+spring:
+  devtools:
+    restart:
+      enabled: true
+      poll-interval: 1s
+      quiet-period: 400ms
+  application:
+    name: khalid-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/khalid}
+    username: ${DB_USER:khalid}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          "[time_zone]": UTC
+  flyway:
+    enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  shutdown: graceful
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
+
+khalid:
+  business-zone: ${BUSINESS_ZONE:America/Sao_Paulo}
