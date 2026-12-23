@@ -22,8 +22,18 @@ spring:
           "[time_zone]": UTC
   flyway:
     enabled: true
+    locations: classpath:db/migration
   lifecycle:
     timeout-per-shutdown-phase: 20s
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:}
+            client-secret: ${GOOGLE_CLIENT_SECRET:}
+            scope: openid,email,profile
+            redirect-uri: "{baseUrl}/api/v1/auth/oauth2/callback/{registrationId}"
 
 server:
   shutdown: graceful
@@ -59,3 +69,14 @@ management:
 
 khalid:
   business-zone: ${BUSINESS_ZONE:America/Sao_Paulo}
+  auth:
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
+    bootstrap-admin-email: ${KHALID_BOOTSTRAP_ADMIN_EMAIL:}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    jwt:
+      issuer: ${JWT_ISSUER:http://localhost:8080}
+      audience: ${JWT_AUDIENCE:khalid-api}
+      key-id: ${JWT_KEY_ID:khalid-1}
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+      private-key-location: ${JWT_PRIVATE_KEY_LOCATION:}

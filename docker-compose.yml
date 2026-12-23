@@ -28,13 +28,20 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?defina GOOGLE_CLIENT_ID no .env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?defina GOOGLE_CLIENT_SECRET no .env}
+      KHALID_BOOTSTRAP_ADMIN_EMAIL: ${KHALID_BOOTSTRAP_ADMIN_EMAIL:-}
+      JWT_ISSUER: ${JWT_ISSUER:-http://localhost:8080}
+      JWT_PRIVATE_KEY_LOCATION: file:/workspace/secrets/jwt-private.pem
+    volumes:
+      - .:/workspace
+      - maven-repo:/root/.m2
     ports:
       - "127.0.0.1:8080:8080"
     mem_limit: 512m
     stop_grace_period: 30s
-    volumes:
-      - .:/workspace
-      - maven-repo:/root/.m2
+
 
 volumes:
   pgdata:
