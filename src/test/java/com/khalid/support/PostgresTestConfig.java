@@ -5,9 +5,6 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/**
- * Postgres real (mesma major do ambiente) para todos os testes de integração.
- */
 @TestConfiguration(proxyBeanMethods = false)
 public class PostgresTestConfig {
 

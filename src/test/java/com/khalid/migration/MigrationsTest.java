@@ -4,25 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.khalid.support.PostgresTestConfig;
+import com.khalid.support.IntegrationTest;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
-/**
- * Migrations e regra de exclusão testadas contra Postgres real (nunca banco
- * mockado).
- */
-@SpringBootTest
-@Import(PostgresTestConfig.class)
+@IntegrationTest
 class MigrationsTest {
 
     private static final OffsetDateTime NINE = OffsetDateTime.parse("2030-01-07T12:00:00Z");
@@ -37,7 +30,8 @@ class MigrationsTest {
 
     @BeforeEach
     void seed() {
-        jdbc.sql("TRUNCATE appointments, services, user_roles, user_identities, users CASCADE").update();
+        jdbc.sql("TRUNCATE appointments, services, refresh_tokens, user_roles, user_identities, users CASCADE")
+                .update();
         barber = insertUser("barber@khalid.test");
         otherBarber = insertUser("other@khalid.test");
         customer = insertUser("customer@khalid.test");
@@ -49,10 +43,10 @@ class MigrationsTest {
     }
 
     @Test
-    void v1EV2ForamAplicadas() {
+    void migrationsAplicadas() {
         Integer applied = jdbc.sql("SELECT count(*) FROM flyway_schema_history WHERE success")
                 .query(Integer.class).single();
-        assertThat(applied).isEqualTo(2);
+        assertThat(applied).isEqualTo(3);
     }
 
     @Test
@@ -115,6 +109,22 @@ class MigrationsTest {
         OffsetDateTime after = jdbc.sql("SELECT updated_at FROM appointments WHERE id = :id")
                 .param("id", id).query(OffsetDateTime.class).single();
         assertThat(after).isAfter(before);
+    }
+
+    @Test
+    void hashDeRefreshTokenEUnico() {
+        insertRefreshToken(customer, "a".repeat(64));
+
+        assertThatThrownBy(() -> insertRefreshToken(customer, "a".repeat(64)))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    private void insertRefreshToken(UUID userId, String hash) {
+        jdbc.sql("""
+                INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at)
+                VALUES (:id, :user, :hash, now() + interval '30 days')
+                """)
+                .param("id", UUID.randomUUID()).param("user", userId).param("hash", hash).update();
     }
 
     private UUID insertUser(String email) {
